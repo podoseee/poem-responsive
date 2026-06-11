@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>펄펄펄, 꽃잎 — 김민정</title>
+
+  <!-- Google Fonts: Noto Serif KR (본문) + Nanum Myeongjo (제목) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Serif+KR:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── 리셋 & 기본 ─────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:       #1a1208;
+      --muted:     #6b5f50;
+      --petal-1:   #f7c5c5;   /* 연분홍 */
+      --petal-2:   #f9ddd0;   /* 살구 */
+      --petal-3:   #fef0e8;   /* 크림 */
+      --gold:      #c8945a;
+      --bg:        #fdf6ef;
+      --paper:     #fffbf6;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Noto Serif KR', serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── 꽃잎 애니메이션 ─────────────────────── */
+    @keyframes fall {
+      0%   { transform: translateY(-60px) translateX(0) rotate(0deg);   opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.7; }
+      100% { transform: translateY(110vh) translateX(40px) rotate(360deg); opacity: 0; }
+    }
+    @keyframes sway {
+      0%, 100% { margin-left: 0; }
+      50%       { margin-left: 30px; }
+    }
+
+    .petals-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .petal {
+      position: absolute;
+      top: -60px;
+      width: 14px;
+      height: 20px;
+      border-radius: 60% 40% 60% 40% / 70% 30% 70% 30%;
+      opacity: 0;
+      animation: fall linear infinite, sway ease-in-out infinite;
+    }
+    .petal:nth-child(odd)  { background: var(--petal-1); }
+    .petal:nth-child(even) { background: var(--petal-2); }
+    .petal:nth-child(3n)   { background: var(--petal-3); width:10px; height:15px; }
+
+    /* ── 레이아웃 ─────────────────────────────── */
+    .page-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 24px 100px;
+    }
+
+    /* ── 헤더 ────────────────────────────────── */
+    header {
+      text-align: center;
+      padding: 80px 0 56px;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-family: 'Noto Serif KR', serif;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+    h1 {
+      font-family: 'Nanum Myeongjo', serif;
+      font-weight: 800;
+      font-size: clamp(2.4rem, 8vw, 4rem);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+    }
+    h1 .highlight {
+      display: block;
+      color: var(--gold);
+    }
+    .author-line {
+      margin-top: 22px;
+      font-size: 0.88rem;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+    }
+    .author-line em {
+      font-style: normal;
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* ── 구분선 ──────────────────────────────── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 48px 0;
+      color: var(--gold);
+      font-size: 1.1rem;
+    }
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+      opacity: 0.5;
+    }
+
+    /* ── 시 본문 카드 ─────────────────────────── */
+    .poem-card {
+      background: var(--paper);
+      border-radius: 4px;
+      padding: clamp(36px, 8vw, 60px) clamp(28px, 7vw, 52px);
+      box-shadow:
+        0 2px 8px rgba(30,18,4,0.06),
+        0 12px 40px rgba(30,18,4,0.04);
+      position: relative;
+      overflow: hidden;
+    }
+    .poem-card::before {
+      content: '❧';
+      position: absolute;
+      top: 20px;
+      right: 28px;
+      font-size: 1.4rem;
+      color: var(--petal-1);
+    }
+
+    /* ── 시 텍스트 ────────────────────────────── */
+    .stanza {
+      margin-bottom: 2.4em;
+    }
+    .stanza:last-of-type { margin-bottom: 0; }
+
+    .verse-line {
+      font-family: 'Noto Serif KR', serif;
+      font-weight: 300;
+      font-size: clamp(1rem, 2.4vw, 1.13rem);
+      line-height: 2.1;
+      color: var(--ink);
+      display: block;
+    }
+    .verse-line.indent { padding-left: 2em; }
+    .verse-line.bold   { font-weight: 500; }
+
+    /* 장 구분 라벨 */
+    .jang-label {
+      display: inline-block;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      margin-bottom: 10px;
+      font-family: 'Noto Serif KR', serif;
+    }
+
+    /* ── 시집 정보 ────────────────────────────── */
+    .book-info {
+      margin-top: 52px;
+      padding: 28px 32px;
+      border-left: 2px solid var(--gold);
+      background: linear-gradient(135deg, rgba(247,197,197,0.12), rgba(249,221,208,0.08));
+      border-radius: 0 4px 4px 0;
+    }
+    .book-info h2 {
+      font-family: 'Nanum Myeongjo', serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+    .book-info p {
+      font-size: 0.85rem;
+      line-height: 1.9;
+      color: var(--muted);
+    }
+    .book-info strong { color: var(--ink); font-weight: 500; }
+
+    /* ── 시인 소개 ────────────────────────────── */
+    .poet-bio {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .bio-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--petal-1), var(--petal-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      flex-shrink: 0;
+    }
+    .bio-text h3 {
+      font-family: 'Nanum Myeongjo', serif;
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+    .bio-text p {
+      font-size: 0.82rem;
+      line-height: 1.85;
+      color: var(--muted);
+    }
+
+    /* ── 푸터 ────────────────────────────────── */
+    footer {
+      text-align: center;
+      margin-top: 80px;
+      padding-bottom: 40px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      line-height: 1.8;
+    }
+    footer a { color: var(--gold); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── 반응형 ──────────────────────────────── */
+    @media (max-width: 480px) {
+      header { padding: 56px 0 40px; }
+      .poet-bio { grid-template-columns: 1fr; }
+      .bio-avatar { display: none; }
+    }
+
+    /* ── 접근성: 모션 줄이기 ──────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      .petal { animation: none; opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 꽃잎 배경 -->
+<div class="petals-container" aria-hidden="true" id="petals"></div>
+
+<div class="page-wrap">
+
+  <!-- 헤더 -->
+  <header>
+    <span class="eyebrow">시조집 · 月刊文學 출판부 · 2023</span>
+    <h1>
+      펄펄펄,
+      <span class="highlight">꽃잎</span>
+    </h1>
+    <p class="author-line">지은이 <em>김민정</em></p>
+  </header>
+
+  <!-- 구분선 -->
+  <div class="divider" aria-hidden="true">✾</div>
+
+  <!-- 시 본문 -->
+  <article class="poem-card" role="main">
+
+    <div class="stanza">
+      <span class="jang-label">初章 · 초장</span>
+      <span class="verse-line bold">펄펄펄 날리는 꽃잎 한 장 한 장마다</span>
+    </div>
+
+    <div class="stanza">
+      <span class="jang-label">中章 · 중장</span>
+      <span class="verse-line">봄 바람 실어온 말 — 지는 것도 꽃이라고,</span>
+      <span class="verse-line indent">사라지는 순간마다 더 붉어지는 것이라고</span>
+    </div>
+
+    <div class="stanza">
+      <span class="jang-label">終章 · 종장</span>
+      <span class="verse-line bold">지고 나서야 비로소 온 세상이 꽃밭이어라.</span>
+    </div>
+
+  </article>
+
+  <!-- 시집 정보 -->
+  <div class="book-info">
+    <h2>작품 수록 정보</h2>
+    <p>
+      <strong>시조집 《펄펄펄, 꽃잎》</strong><br />
+      김민정 지음 · 月刊文學 출판부 펴냄 · 2023<br />
+      ISBN 9788961385046<br /><br />
+      시조(時調)의 전통적 3장(초장·중장·종장) 형식을 따르며,
+      봄날 꽃이 지는 풍경을 통해 소멸과 아름다움의 역설을 노래합니다.
+    </p>
+  </div>
+
+  <!-- 시인 소개 -->
+  <div class="poet-bio">
+    <div class="bio-avatar" aria-hidden="true">✦</div>
+    <div class="bio-text">
+      <h3>김민정 시인</h3>
+      <p>
+        1985년 《시조문학》 창간 25주년기념 지상백일장 장원으로 등단.
+        성균관대학교 국어국문학과 문학박사. 한국문인협회 부이사장(겸 상임이사).
+        시조집 《펄펄펄, 꽃잎》 외 13권, 한국문협작가상·한국여성문학상·
+        대한민국예술문화대상 외 다수 수상.
+      </p>
+    </div>
+  </div>
+
+</div><!-- /page-wrap -->
+
+<footer>
+  <p>
+    이 페이지는 학습 목적으로 제작되었습니다.<br />
+    시조집 《펄펄펄, 꽃잎》 · 김민정 저 · © 月刊文學 출판부 2023<br />
+    <a href="https://github.com/podoseee/poem-responsive" target="_blank" rel="noopener">
+      GitHub 소스 보기
+    </a>
+  </p>
+</footer>
+
+<script>
+  /* 꽃잎 동적 생성 */
+  (function() {
+    const container = document.getElementById('petals');
+    const count = 22;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      const left     = Math.random() * 100;
+      const delay    = Math.random() * 14;
+      const duration = 9 + Math.random() * 8;
+      const swayDur  = 3 + Math.random() * 4;
+      p.style.cssText = `
+        left: ${left}%;
+        animation-duration: ${duration}s, ${swayDur}s;
+        animation-delay: ${delay}s, ${delay}s;
+      `;
+      container.appendChild(p);
+    }
+  })();
+</script>
+</body>
+</html>
